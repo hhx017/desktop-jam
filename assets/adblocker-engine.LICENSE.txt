@@ -1,0 +1,24 @@
+Hinweis zur lokal mitgepackten Filter-Engine
+============================================
+
+Datei: adblocker-engine.bin
+
+Die Datei ist eine serialisierte Filter-Engine des Projekts Ghostery. Sie wurde
+beim Bauen der App aus den mit @ghostery/adblocker ausgelieferten Listen
+erzeugt. Beim Start der App werden keine Filterlisten aus dem Internet geladen.
+
+Enthaltene Listenquellen (Stand des Builds):
+- EasyList (https://easylist.to/) – GPLv3 oder CC BY-SA 3.0
+- EasyPrivacy (https://easylist.to/) – GPLv3
+- Peter Lowe’s Blocklist (https://pgl.yoyo.org/adservers/) – GPLv3
+- uBlock Origin-Filterlisten (https://github.com/uBlockOrigin/uAssets) – GPLv3
+
+Die Listen werden über das Ghostery-Projekt bezogen:
+https://github.com/ghostery/adblocker/tree/master/packages/adblocker/assets
+
+Bibliothek:
+- @ghostery/adblocker-electron – MPL-2.0, © Ghostery GmbH und Mitwirkende
+  Die vollständige Lizenz liegt in node_modules/@ghostery/adblocker-electron/LICENSE.
+
+Die Filterlisten sind auf Stand des Builds eingefroren. Aktualisierungen erfolgen
+nur durch ein neues Build mit `npm run build:engine -- --force`.

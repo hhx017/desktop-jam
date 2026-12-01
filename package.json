@@ -1,0 +1,74 @@
+{
+  "name": "desktop-jam",
+  "productName": "Desktop Jam",
+  "version": "0.6.2",
+  "description": "Teile den Sound deines Rechners live als Jam – andere treten per Code bei.",
+  "author": "Elias Thamm",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/core.test.js test/media.test.js test/queue.test.js test/player.test.js test/security.test.js test/youtube-ads.test.js test/adblock.test.js",
+    "build:engine": "node scripts/build-adblocker-engine.mjs",
+    "dist": "node scripts/build.mjs",
+    "dist:portable": "electron-builder --win portable --x64"
+  },
+  "dependencies": {
+    "@ghostery/adblocker-electron": "^2.20.3",
+    "peerjs": "^1.5.5"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.0",
+    "electron": "^46.0.0-alpha.14",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "de.eliasthamm.desktopjam",
+    "productName": "Desktop Jam",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "lib/**/*",
+      "renderer/**/*",
+      "assets/adblocker-engine.bin",
+      "assets/adblocker-engine.LICENSE.txt",
+      "node_modules/@ghostery/**/*",
+      "node_modules/tldts-experimental/**/*",
+      "node_modules/tldts-core/**/*",
+      "node_modules/peerjs/**/*",
+      "node_modules/peerjs-js-binarypack/**/*",
+      "build/icon.png",
+      "build/tray-active.png",
+      "build/notify-active.png"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "DesktopJam.exe"
+    },
+    "extraResources": [
+      {
+        "from": "native/loopback-helper/publish/loopback-helper.exe",
+        "to": "loopback-helper.exe"
+      }
+    ],
+    "extraFiles": [
+      {
+        "from": "WidevineCdm",
+        "to": "WidevineCdm"
+      }
+    ],
+    "npmRebuild": false,
+    "toolsets": {
+      "winCodeSign": "1.1.0"
+    }
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

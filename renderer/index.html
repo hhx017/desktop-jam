@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Nur eigene Skripte; Netzwerk nur für Vermittlung (PeerJS) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob: mediastream:; connect-src https: wss: http: ws:">
+  <title>Desktop Jam</title>
+  <link rel="icon" href="../build/icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Icons (eigene Strichzeichnungen, 16×16) -->
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-jam" viewBox="0 0 16 16"><circle cx="8" cy="8" r="1.4"/><path d="M4.9 11.1a4.4 4.4 0 0 1 0-6.2M11.1 4.9a4.4 4.4 0 0 1 0 6.2M2.8 13.2a7.4 7.4 0 0 1 0-10.4M13.2 2.8a7.4 7.4 0 0 1 0 10.4"/></symbol>
+    <symbol id="i-join" viewBox="0 0 16 16"><path d="M7 2.5h4.5a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H7M2.5 8h7M7 5.5 9.5 8 7 10.5"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2"/><circle cx="8" cy="8" r="4.6"/><path d="M8 1.6v1.8M8 12.6v1.8M1.6 8h1.8M12.6 8h1.8M3.5 3.5l1.2 1.2M11.3 11.3l1.2 1.2M3.5 12.5l1.2-1.2M11.3 4.7l1.2-1.2"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 16 16"><path d="M3.5 6 8 10.5 12.5 6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"/></symbol>
+    <symbol id="i-back" viewBox="0 0 16 16"><path d="M7 3.5 2.5 8 7 12.5M2.5 8h11"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M3.5 10.5H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h6.5a1 1 0 0 1 1 1v.5"/></symbol>
+    <symbol id="i-speaker" viewBox="0 0 16 16"><path d="M2.5 6.2h2.2L8 3.5v9L4.7 9.8H2.5zM10.5 6a3 3 0 0 1 0 4M12.3 4.2a5.5 5.5 0 0 1 0 7.6"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 16 16"><path d="M5.5 3.5v9M10.5 3.5v9"/></symbol>
+    <symbol id="i-people" viewBox="0 0 16 16"><circle cx="6" cy="5.5" r="2.2"/><path d="M2 13c.3-2.3 1.9-3.6 4-3.6s3.7 1.3 4 3.6M10.5 3.6a2.1 2.1 0 0 1 0 4M11.8 9.7c1.3.5 2 1.6 2.2 3.3"/></symbol>
+    <symbol id="i-person" viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.4"/><path d="M3.2 13.2c.4-2.6 2.3-4 4.8-4s4.4 1.4 4.8 4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></symbol>
+    <symbol id="i-quality" viewBox="0 0 16 16"><path d="M3.5 10v3M6.5 6v7M9.5 8.5V13M12.5 3v10"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 2.8V5h-2.2"/></symbol>
+    <symbol id="i-headphones" viewBox="0 0 16 16"><path d="M3 9.5V8a5 5 0 0 1 10 0v1.5M3 9.5h1.6V13H4a1 1 0 0 1-1-1zM13 9.5h-1.6V13h.6a1 1 0 0 0 1-1z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.2l2 1.3"/></symbol>
+    <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 7.3v3.4M8 5.2v.1"/></symbol>
+    <symbol id="i-error" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="m6 6 4 4M10 6l-4 4"/></symbol>
+    <symbol id="i-tray" viewBox="0 0 16 16"><rect x="2.5" y="3" width="11" height="8.5" rx="1.2"/><path d="M5.5 13.5h5"/></symbol>
+    <symbol id="i-link" viewBox="0 0 16 16"><path d="M6.8 9.2a2.6 2.6 0 0 0 3.7 0l2-2a2.6 2.6 0 0 0-3.7-3.7l-.8.8M9.2 6.8a2.6 2.6 0 0 0-3.7 0l-2 2a2.6 2.6 0 0 0 3.7 3.7l.8-.8"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5c-2.2 2-2.2 9 0 11M8 2.5c2.2 2 2.2 9 0 11"/></symbol>
+    <symbol id="i-relay" viewBox="0 0 16 16"><path d="M2.5 5.5H12M9.5 3 12 5.5 9.5 8M13.5 10.5H4M6.5 8 4 10.5 6.5 13"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 16 16"><rect x="3.5" y="3" width="9" height="10.5" rx="1.2"/><path d="M6 2.2h4v1.8H6zM6 8h4M6 10.5h2.5"/></symbol>
+    <symbol id="i-stereo" viewBox="0 0 16 16"><circle cx="5" cy="8" r="2.5"/><circle cx="11" cy="8" r="2.5"/></symbol>
+  </svg>
+
+  <div class="titlebar">
+    <img src="../build/icon.png" alt="">
+    <span>Desktop Jam</span>
+  </div>
+
+  <div class="app-body">
+  <main class="page">
+
+    <!-- ================= Start ================= -->
+    <div id="view-home" class="view">
+      <div class="page-head"><h1>Start</h1></div>
+
+      <div class="infobar critical" id="error" hidden>
+        <svg class="icon"><use href="#i-error"/></svg><span id="error-text"></span>
+      </div>
+
+      <section class="card row wrap">
+        <svg class="icon lg"><use href="#i-jam"/></svg>
+        <div class="label">
+          <strong>Jam starten</strong>
+          <small>Teile den Sound deines Rechners. Quelle und Programme änderst du jederzeit während der Sitzung.</small>
+        </div>
+        <div class="action"><button id="start" class="accent">Jam starten</button></div>
+      </section>
+
+      <section class="card row wrap">
+        <svg class="icon lg"><use href="#i-join"/></svg>
+        <div class="label">
+          <strong>Jam beitreten</strong>
+          <small>Gib den Code ein, den du vom Host bekommen hast.</small>
+        </div>
+        <form class="action" id="join-form">
+          <input class="code" type="text" id="code-input" maxlength="40" placeholder="CODE" autocomplete="off" spellcheck="false" aria-label="Jam-Code">
+          <button type="submit" id="join-button">Beitreten</button>
+        </form>
+        <small class="caption join-hint" id="join-hint" hidden>Einladungslink eingetragen – prüfe den Code und klicke auf Beitreten.</small>
+      </section>
+
+      <button class="card row" id="open-settings">
+        <svg class="icon lg"><use href="#i-settings"/></svg>
+        <span class="label">
+          <strong>Einstellungen</strong>
+          <small>Name, Latenz, Qualität, Verbindung</small>
+        </span>
+        <svg class="icon"><use href="#i-chevron-right"/></svg>
+      </button>
+
+      <p class="caption foot" id="version"></p>
+    </div>
+
+    <!-- ================= Verbindungsaufbau ================= -->
+    <div id="view-connecting" class="view" hidden>
+      <div class="page-head"><h1 id="connecting-title">Einen Moment</h1></div>
+
+      <section class="card row">
+        <div class="spinner" id="connecting-spinner"></div>
+        <div class="label"><strong id="connecting-text">Verbinde…</strong></div>
+      </section>
+
+      <form id="password-form" class="card row wrap" hidden>
+        <svg class="icon lg"><use href="#i-lock"/></svg>
+        <div class="label">
+          <strong>Passwort</strong>
+          <small id="password-label">Dieser Jam ist mit einem Passwort geschützt.</small>
+        </div>
+        <div class="action">
+          <input type="password" id="password-input" class="field-medium" maxlength="64" autocomplete="off" aria-label="Passwort">
+          <button type="submit" class="accent">Beitreten</button>
+        </div>
+      </form>
+
+      <div class="foot"><button id="cancel">Abbrechen</button></div>
+    </div>
+
+    <!-- ================= Host: Sitzungsübersicht ================= -->
+    <div id="view-host" class="view" hidden>
+      <div class="page-head">
+        <h1 class="grow">Dein Jam</h1>
+        <button id="host-settings" class="subtle icon-only" aria-label="Einstellungen" title="Einstellungen"><svg class="icon"><use href="#i-settings"/></svg></button>
+      </div>
+
+      <section class="card session-head">
+        <div class="tight">
+          <span class="caption">Code zum Weitergeben</span>
+          <div class="code-display selectable" id="host-code">······</div>
+        </div>
+        <div class="buttons">
+          <button id="copy"><svg class="icon"><use href="#i-copy"/></svg><span>Code kopieren</span></button>
+          <button id="copy-invite"><svg class="icon"><use href="#i-link"/></svg><span>Einladung kopieren</span></button>
+        </div>
+        <div class="tight">
+          <div class="status"><span class="dot ok" id="host-dot"></span><span id="host-status">Live</span></div>
+          <div class="meter" title="Pegel des geteilten Sounds"><div id="host-meter"></div></div>
+        </div>
+      </section>
+
+      <!-- Beitrittsanfragen -->
+      <div id="pending-list" class="tight"></div>
+
+      <!-- Warteschlange (YouTube / Spotify) -->
+      <section class="card queue-card" id="queue-card">
+        <div class="queue-head">
+          <svg class="icon lg"><use href="#i-speaker"/></svg>
+          <div class="queue-head-text">
+            <strong>Warteschlange</strong>
+            <small id="media-status">Prüfe Player…</small>
+          </div>
+        </div>
+        <label class="option queue-auto">
+          <input type="checkbox" id="queue-auto">
+          <span>Automatisch weiterspielen<small>Startet den nächsten Link, sobald der aktuelle Titel durch ist.</small></span>
+        </label>
+        <button id="player-focus" class="subtle" type="button">Spotify im Player anmelden</button>
+        <div class="queue-form">
+          <input id="queue-input" type="text" placeholder="YouTube- oder Spotify-Link einfügen" aria-label="Link zum Hinzufügen">
+          <button id="queue-add-host" class="accent">Hinzufügen</button>
+        </div>
+        <p class="caption queue-error" id="queue-error" hidden></p>
+        <ol id="queue-list" class="queue-list"></ol>
+        <p class="caption queue-empty" id="queue-empty">Noch keine Lieder. Zuhörer können Links hinzufügen.</p>
+      </section>
+
+      <!-- Quelle -->
+      <details class="card" id="source-card">
+        <summary class="row">
+          <svg class="icon lg"><use href="#i-speaker"/></svg>
+          <span class="label"><strong>Quelle</strong><small id="source-summary">–</small></span>
+          <svg class="icon chevron"><use href="#i-chevron-down"/></svg>
+        </summary>
+        <div class="body">
+          <div class="infobar critical" id="source-error" hidden>
+            <svg class="icon"><use href="#i-error"/></svg><span id="source-error-text"></span>
+          </div>
+
+          <div>
+            <label class="option">
+              <input type="radio" name="source" value="system" id="source-system">
+              <span>Gesamter System-Sound<small id="source-system-note">Alles, was dein Rechner gerade abspielt.</small></span>
+            </label>
+            <label class="option">
+              <input type="radio" name="source" value="apps" id="source-apps">
+              <span>Einzelne Programme<small id="source-apps-note">Nur der Ton der ausgewählten Programme.</small></span>
+            </label>
+            <label class="option">
+              <input type="radio" name="source" value="youtube" id="source-youtube">
+              <span>YouTube<small id="source-youtube-note">Nur der Ton des YouTube-Players. Lieder kommen aus der Warteschlange.</small></span>
+            </label>
+            <label class="option">
+              <input type="radio" name="source" value="spotify" id="source-spotify">
+              <span>Spotify<small id="source-spotify-note">Nur der Ton des Spotify-Players. Einmalig im Player anmelden.</small></span>
+            </label>
+
+            <div id="app-picker" class="tight" hidden>
+              <div class="between">
+                <span class="caption" id="app-picker-status">Programme werden gesucht…</span>
+                <button type="button" id="apps-refresh" class="subtle"><svg class="icon"><use href="#i-refresh"/></svg><span>Aktualisieren</span></button>
+              </div>
+              <div id="app-list" class="list"></div>
+            </div>
+
+            <label class="option">
+              <input type="radio" name="source" value="tone" id="source-tone">
+              <span>Testton<small>Ein Dauerton, um die Verbindung zu prüfen.</small></span>
+            </label>
+          </div>
+        </div>
+      </details>
+
+      <!-- Pause -->
+      <label class="card row">
+        <svg class="icon lg"><use href="#i-pause"/></svg>
+        <span class="label"><strong>Pause</strong><small>Zuhörer bleiben verbunden und hören Stille.</small></span>
+        <span class="action"><input type="checkbox" class="switch" id="pause" aria-label="Pause"></span>
+      </label>
+
+      <!-- Zuhörer -->
+      <details class="card" id="listener-card">
+        <summary class="row">
+          <svg class="icon lg"><use href="#i-people"/></svg>
+          <span class="label"><strong>Zuhörer</strong><small id="listener-summary">Noch niemand verbunden</small></span>
+          <svg class="icon chevron"><use href="#i-chevron-down"/></svg>
+        </summary>
+        <div class="body">
+          <p class="caption" id="listener-empty">Sobald jemand beitritt, erscheint er hier.</p>
+          <div id="listener-list" class="list"></div>
+        </div>
+      </details>
+
+      <!-- Zugang -->
+      <details class="card" id="access-card">
+        <summary class="row">
+          <svg class="icon lg"><use href="#i-lock"/></svg>
+          <span class="label"><strong>Zugang</strong><small id="access-summary">Jeder mit dem Code kann beitreten</small></span>
+          <svg class="icon chevron"><use href="#i-chevron-down"/></svg>
+        </summary>
+        <div class="body">
+          <label class="row">
+            <span class="label"><strong>Jeden Beitritt bestätigen</strong></span>
+            <span class="action"><input type="checkbox" class="switch" id="live-approval"></span>
+          </label>
+          <label class="row">
+            <span class="label"><strong>Passwort</strong><small>Leer lassen für keins</small></span>
+            <span class="action"><input type="password" id="live-password" class="field-medium" maxlength="64" spellcheck="false" autocomplete="off"></span>
+          </label>
+          <label class="row">
+            <span class="label"><strong>Höchstzahl Zuhörer</strong></span>
+            <span class="action"><input type="number" id="live-max" min="1" max="20"></span>
+          </label>
+        </div>
+      </details>
+
+      <!-- Qualität -->
+      <label class="card row">
+        <svg class="icon lg"><use href="#i-quality"/></svg>
+        <span class="label"><strong>Qualität</strong><small>Wirkt sofort bei allen Zuhörern</small></span>
+        <span class="action">
+          <select id="live-bitrate" aria-label="Qualität">
+            <option value="96">Sparsam</option>
+            <option value="128">Gut</option>
+            <option value="192">Hoch</option>
+            <option value="256">Sehr hoch</option>
+            <option value="320">Maximum</option>
+          </select>
+        </span>
+      </label>
+
+      <div class="foot"><button id="stop">Jam beenden</button></div>
+    </div>
+
+    <!-- ================= Zuhörer ================= -->
+    <div id="view-listen" class="view" hidden>
+      <div class="page-head">
+        <div class="grow">
+          <h1>Jam <span id="listen-code" class="selectable"></span></h1>
+          <p class="sub" id="listen-host"></p>
+        </div>
+        <button id="listen-settings" class="subtle icon-only" aria-label="Einstellungen" title="Einstellungen"><svg class="icon"><use href="#i-settings"/></svg></button>
+      </div>
+
+      <section class="card session-head">
+        <div class="tight">
+          <div class="status"><span class="dot wait" id="listen-dot"></span><span id="listen-status">Verbinde…</span></div>
+          <div class="meter" title="Pegel des empfangenen Sounds"><div id="listen-meter"></div></div>
+        </div>
+        <div class="tight">
+          <span class="caption" id="listen-latency"></span>
+          <span class="caption" id="listen-count"></span>
+        </div>
+      </section>
+
+      <!-- Warteschlange: Lieder vorschlagen -->
+      <section class="card queue-card" id="listen-queue-card">
+        <div class="queue-head">
+          <svg class="icon lg"><use href="#i-speaker"/></svg>
+          <div class="queue-head-text">
+            <strong>Warteschlange</strong>
+            <small>Lied vorschlagen (YouTube- oder Spotify-Link)</small>
+          </div>
+        </div>
+        <div class="queue-form">
+          <input id="listen-queue-input" type="text" placeholder="Link einfügen" aria-label="Link zum Vorschlagen">
+          <button id="listen-queue-add">Vorschlagen</button>
+        </div>
+        <p class="caption queue-error" id="listen-queue-error" hidden></p>
+        <ol id="listen-queue-list" class="queue-list"></ol>
+        <p class="caption queue-empty" id="listen-queue-empty">Noch keine Vorschläge.</p>
+      </section>
+
+      <label class="card row wrap">
+        <svg class="icon lg"><use href="#i-speaker"/></svg>
+        <span class="label"><strong>Lautstärke</strong></span>
+        <span class="action"><input type="range" id="volume" min="0" max="1" step="0.01" value="1" aria-label="Lautstärke"></span>
+        <output id="volume-value" class="caption" aria-live="polite">100 %</output>
+        <button id="mute" class="subtle">Stumm</button>
+      </label>
+
+      <label class="card row">
+        <svg class="icon lg"><use href="#i-headphones"/></svg>
+        <span class="label"><strong>Ausgabegerät</strong></span>
+        <span class="action"><select id="live-output" aria-label="Ausgabegerät"><option value="">Standardgerät</option></select></span>
+      </label>
+
+      <label class="card row">
+        <svg class="icon lg"><use href="#i-clock"/></svg>
+        <span class="label"><strong>Puffer</strong><small id="live-buffer-hint">Kleiner Puffer bedeutet weniger Verzögerung.</small></span>
+        <span class="action">
+          <select id="live-buffer" aria-label="Puffer">
+            <option value="low">Niedrigste Latenz</option>
+            <option value="balanced">Ausgewogen</option>
+            <option value="stable">Stabil</option>
+          </select>
+        </span>
+      </label>
+
+      <div class="foot"><button id="leave">Verlassen</button></div>
+    </div>
+
+    <!-- ================= Einstellungen ================= -->
+    <div id="view-settings" class="view" hidden>
+      <div class="page-head">
+        <button id="settings-back" class="subtle icon-only" aria-label="Zurück"><svg class="icon"><use href="#i-back"/></svg></button>
+        <h1>Einstellungen</h1>
+      </div>
+
+      <h2>Allgemein</h2>
+      <label class="card row">
+        <svg class="icon lg"><use href="#i-person"/></svg>
+        <span class="label"><strong>Dein Name</strong><small>Sehen Host und Zuhörer</small></span>
+        <span class="action"><input type="text" id="set-name" class="field-medium" maxlength="24" placeholder="z. B. Elias" spellcheck="false"></span>
+      </label>
+      <label class="card row">
+        <svg class="icon lg"><use href="#i-tray"/></svg>
+        <span class="label"><strong>Im Hintergrund weiterlaufen</strong><small>Schließt du das Fenster, läuft ein aktiver Jam weiter. Über das Symbol neben der Uhr öffnest du es wieder.</small></span>
+        <span class="action"><input type="checkbox" class="switch" id="set-background"></span>
+      </label>
+      <label class="card row">
+        <svg class="icon lg"><use href="#i-link"/></svg>
+        <span class="label"><strong>Einladungslinks öffnen</strong><small>Links mit desktopjam:// starten diese App</small></span>
+        <span class="action"><input type="checkbox" class="switch" id="set-links"></span>
+      </label>
+      <label class="card row">
+        <svg class="icon lg"><use href="#i-refresh"/></svg>
+        <span class="label"><strong>Warteschlange automatisch abspielen</strong><small>YouTube- und Spotify-Links werden nacheinander geöffnet, ohne dass du jeden einzeln startest.</small></span>
+        <span class="action"><input type="checkbox" class="switch" id="set-queue-auto"></span>
+      </label>
+      <label class="card row">
+        <svg class="icon lg"><use href="#i-refresh"/></svg>
+        <span class="label"><strong>YouTube-Werbung überspringen</strong><small>Betätigt automatisch den vorhandenen „Werbung überspringen"-Knopf. Kein Spulen, kein Stummschalten, keine externen Listen.</small></span>
+        <span class="action"><input type="checkbox" class="switch" id="set-youtube-ads"></span>
+      </label>
+      <label class="card row" id="row-youtube-blocker">
+        <svg class="icon lg"><use href="#i-shield"/></svg>
+        <span class="label"><strong>YouTube-Request-Blocker (Test)</strong><small>Blockiert bekannte Werbe- und Tracker-Anfragen lokal in der App. Die Filter sind in die App eingebaut (kein Internetdownload). Wirkt experimentell: manche Videos laden nicht korrekt, YouTube kann reagieren.</small></span>
+        <span class="action"><input type="checkbox" class="switch" id="set-youtube-blocker"></span>
+      </label>
+      <div class="row caption" id="youtube-blocker-status" style="padding-left:12px; margin-top:-6px;">Status wird geladen …</div>
+
+      <h2>Audio</h2>
+      <label class="card row">
+        <svg class="icon lg"><use href="#i-clock"/></svg>
+        <span class="label"><strong>Latenzmodus</strong><small id="latency-hint"></small></span>
+        <span class="action">
+          <select id="set-latency">
+            <option value="low">Niedrigste Latenz</option>
+            <option value="balanced">Ausgewogen</option>
+            <option value="stable">Stabil</option>
+          </select>
+        </span>
+      </label>
+      <label class="card row">
+        <svg class="icon lg"><use href="#i-quality"/></svg>
+        <span class="label"><strong>Qualität beim Senden</strong><small id="bitrate-hint"></small></span>
+        <span class="action">
+          <select id="set-bitrate">
+            <option value="96">Sparsam</option>
+            <option value="128">Gut</option>
+            <option value="192">Hoch</option>
+            <option value="256">Sehr hoch</option>
+            <option value="320">Maximum</option>
+          </select>
+        </span>
+      </label>
+      <label class="card row">
+        <svg class="icon lg"><use href="#i-stereo"/></svg>
+        <span class="label"><strong>Stereo senden</strong><small>Gilt für Zuhörer, die neu beitreten</small></span>
+        <span class="action"><input type="checkbox" class="switch" id="set-stereo"></span>
+      </label>
+      <label class="card row">
+        <svg class="icon lg"><use href="#i-headphones"/></svg>
+        <span class="label"><strong>Ausgabegerät beim Zuhören</strong></span>
+        <span class="action"><select id="set-output"><option value="">Standardgerät</option></select></span>
+      </label>
+
+      <h2>Als Host</h2>
+      <label class="card row">
+        <svg class="icon lg"><use href="#i-people"/></svg>
+        <span class="label"><strong>Höchstzahl Zuhörer</strong><small>1 bis 20</small></span>
+        <span class="action"><input type="number" id="set-max" min="1" max="20"></span>
+      </label>
+      <label class="card row">
+        <svg class="icon lg"><use href="#i-lock"/></svg>
+        <span class="label"><strong>Passwort</strong><small>Leer lassen für keins</small></span>
+        <span class="action"><input type="password" id="set-password" class="field-medium" maxlength="64" spellcheck="false" autocomplete="off"></span>
+      </label>
+      <label class="card row">
+        <svg class="icon lg"><use href="#i-person"/></svg>
+        <span class="label"><strong>Jeden Beitritt bestätigen</strong></span>
+        <span class="action"><input type="checkbox" class="switch" id="set-approval"></span>
+      </label>
+
+      <h2>Verbindung</h2>
+      <details class="card" id="server-card">
+        <summary class="row">
+          <svg class="icon lg"><use href="#i-globe"/></svg>
+          <span class="label"><strong>Vermittlung</strong><small id="server-summary">Standard</small></span>
+          <svg class="icon chevron"><use href="#i-chevron-down"/></svg>
+        </summary>
+        <div class="body">
+          <p class="caption">Über die Vermittlung finden sich die Geräte, der Ton läuft danach direkt. Host und Zuhörer müssen dieselbe Vermittlung nutzen.</p>
+          <div>
+            <label class="option">
+              <input type="radio" name="server-mode" value="cloud" id="mode-cloud">
+              <span>Standard<small>Kostenloser öffentlicher PeerJS-Dienst, keine Einrichtung nötig.</small></span>
+            </label>
+            <label class="option">
+              <input type="radio" name="server-mode" value="custom" id="mode-custom">
+              <span>Eigener Server<small>Ein selbst betriebener PeerJS-Server (siehe README).</small></span>
+            </label>
+          </div>
+          <div id="custom-fields" class="stack" hidden>
+            <label class="row">
+              <span class="label"><strong>Adresse</strong><small>Ohne https://</small></span>
+              <span class="action"><input type="text" id="set-host" class="field-medium" placeholder="jam.example.de" spellcheck="false"></span>
+            </label>
+            <label class="row">
+              <span class="label"><strong>Port</strong></span>
+              <span class="action"><input type="number" id="set-port" min="1" max="65535" placeholder="443"></span>
+            </label>
+            <label class="row">
+              <span class="label"><strong>Pfad</strong></span>
+              <span class="action"><input type="text" id="set-path" class="field-medium" placeholder="/" spellcheck="false"></span>
+            </label>
+            <label class="row">
+              <span class="label"><strong>Verschlüsselt</strong><small>HTTPS und WSS</small></span>
+              <span class="action"><input type="checkbox" class="switch" id="set-secure"></span>
+            </label>
+          </div>
+        </div>
+      </details>
+
+      <details class="card" id="relay-card">
+        <summary class="row">
+          <svg class="icon lg"><use href="#i-relay"/></svg>
+          <span class="label"><strong>Eigenes Relay</strong><small id="relay-summary">Für Netze, in denen keine direkte Verbindung klappt</small></span>
+          <svg class="icon chevron"><use href="#i-chevron-down"/></svg>
+        </summary>
+        <div class="body">
+          <div class="infobar caution" id="relay-warning" hidden>
+            <svg class="icon"><use href="#i-info"/></svg><span>Die Adresse muss mit „turn:“ oder „turns:“ beginnen. Bis dahin wird sie nicht benutzt.</span>
+          </div>
+          <label class="row">
+            <span class="label"><strong>Adresse</strong><small>z. B. turn:mein.server:3478</small></span>
+            <span class="action"><input type="text" id="set-turn-url" class="field-medium" spellcheck="false"></span>
+          </label>
+          <label class="row">
+            <span class="label"><strong>Benutzer</strong></span>
+            <span class="action"><input type="text" id="set-turn-user" class="field-medium" spellcheck="false" autocomplete="off"></span>
+          </label>
+          <label class="row">
+            <span class="label"><strong>Passwort</strong></span>
+            <span class="action"><input type="password" id="set-turn-pass" class="field-medium" spellcheck="false" autocomplete="off"></span>
+          </label>
+        </div>
+      </details>
+
+      <h2>Rechtliches &amp; Info</h2>
+      <button class="card row" id="open-privacy" type="button">
+        <svg class="icon lg"><use href="#i-lock"/></svg>
+        <span class="label"><strong>Datenschutz</strong><small>Welche Daten die App verarbeitet</small></span>
+        <svg class="icon"><use href="#i-chevron-right"/></svg>
+      </button>
+      <button class="card row" id="open-imprint" type="button">
+        <svg class="icon lg"><use href="#i-person"/></svg>
+        <span class="label"><strong>Impressum</strong><small>Angaben zum Anbieter</small></span>
+        <svg class="icon"><use href="#i-chevron-right"/></svg>
+      </button>
+      <button class="card row" id="open-terms" type="button">
+        <svg class="icon lg"><use href="#i-clipboard"/></svg>
+        <span class="label"><strong>Nutzungsbedingungen</strong><small>Regeln für gemeinsame Jams</small></span>
+        <svg class="icon"><use href="#i-chevron-right"/></svg>
+      </button>
+      <button class="card row" id="open-about" type="button">
+        <svg class="icon lg"><use href="#i-info"/></svg>
+        <span class="label"><strong>Über &amp; Lizenzen</strong><small>Version, Sicherheit und Open Source</small></span>
+        <svg class="icon"><use href="#i-chevron-right"/></svg>
+      </button>
+
+      <h2>Diagnose</h2>
+      <section class="card row wrap">
+        <svg class="icon lg"><use href="#i-clipboard"/></svg>
+        <div class="label"><strong>Diagnose</strong><small id="diag-info">Systemdaten und Log für die Fehlersuche</small></div>
+        <div class="action">
+          <button type="button" id="diag-copy">Kopieren</button>
+          <button type="button" id="diag-folder">Log-Ordner öffnen</button>
+        </div>
+      </section>
+
+      <div class="foot">
+        <button id="settings-reset">Auf Standardwerte zurücksetzen</button>
+      </div>
+    </div>
+
+    <!-- ================= Datenschutz ================= -->
+    <div id="view-privacy" class="view" hidden>
+      <div class="page-head">
+        <button id="privacy-back" class="subtle icon-only" aria-label="Zurück"><svg class="icon"><use href="#i-back"/></svg></button>
+        <h1>Datenschutz</h1>
+      </div>
+      <section class="card prose">
+        <p class="stand">Stand: 29. November 2026 · Version 0.6.1</p>
+
+        <h2>1. Verantwortliche Stelle</h2>
+        <p>Verantwortlich für die Datenverarbeitung in dieser App ist:<br>
+          [Vor- und Nachname], [Straße und Hausnummer], [PLZ Ort], [Land]<br>
+          E-Mail: [E-Mail-Adresse] · Telefon: [Telefonnummer]</p>
+        <p class="hinweis">Platzhalter in Klammern bitte vor der Veröffentlichung ersetzen.</p>
+
+        <h2>2. Grundsatz</h2>
+        <p>Desktop Jam kommt ohne Benutzerkonto aus. Es gibt keine Analyse-, Werbe- oder Tracking-Dienste. Audio wird nicht auf einem Server gespeichert oder aufgezeichnet; es fließt während der Sitzung direkt zwischen den Teilnehmenden.</p>
+
+        <h2>3. Daten auf deinem Rechner</h2>
+        <p>Einstellungen wie Name, Audioqualität, Ausgabegerät, Vermittlungsserver und die gemerkte Playergröße werden lokal im Browser-Speicher der App abgelegt. Ein gesetztes Jam-Passwort und TURN-Zugangsdaten bleiben ebenfalls dort und werden nie an den Vermittlungsdienst gesendet. Du kannst sie jederzeit in den Einstellungen ändern oder mit „Auf Standardwerte zurücksetzen“ entfernen.</p>
+        <p>Zur Fehlersuche schreibt die App ein Protokoll in ihren Datenordner. Darin stehen technische Ereignisse und Gerätebezeichnungen. Jam-Codes, Passwörter und TURN-Zugangsdaten werden vor dem Schreiben unkenntlich gemacht. Das Protokoll kannst du über „Diagnose → Kopieren“ selbst weitergeben oder löschen.</p>
+
+        <h2>4. Jam-Verbindung</h2>
+        <p>Für einen Jam wird ein zufälliger sechsstelliger Code erzeugt. Er dient als Bezeichnung im Vermittlungsdienst und wird nur an Personen weitergegeben, die du einlädst. Der Vermittlungsdienst (standardmäßig der öffentliche PeerJS-Dienst, alternativ dein eigener Server) sieht vorübergehend IP-Adresse, Code und Verbindungsmetadaten, um die direkte Verbindung herzustellen.</p>
+        <p>Bei der Vermittlung übermitteln Host und Zuhörer gegenseitig einen kryptografischen Beweis, dass sie den Code kennen. Das Passwort selbst wird nicht übertragen, sondern nur als Beweis über eine einmalige Zufallszahl. Der Host kann einzelne Zuhörer entfernen; diese bleiben für die laufende Sitzung ausgeschlossen.</p>
+        <p>Das Audio läuft per WebRTC möglichst direkt zwischen den Geräten. Wenn eine direkte Verbindung nicht möglich ist, wird ein von dir konfigurierter TURN-Relay genutzt; dieses Relay sieht die weitergeleiteten verschlüsselten Mediendaten und die IP-Adressen. Ohne eigene TURN-Konfiguration wird kein eigenes Relay eingesetzt.</p>
+
+        <h2>5. Bildschirm, Ton und Player</h2>
+        <p>Die App fordert eine Bildschirmfreigabe nur aus ihrer eigenen Oberfläche an und nur nach deiner Auswahl. Der Bildschirm wird technisch benötigt, das Bild wird aber verworfen und nie übertragen. Aufgenommen wird ausschließlich die gewählte Quelle: gesamter Systemton, ein ausgewähltes Programm oder der Ton des eingebetteten Players.</p>
+        <p>YouTube und Spotify werden in einem eigenen eingebetteten Bereich geladen. Beim Aufruf gelten die Datenschutzhinweise und Cookies dieser Dienste; die App erhält daraus keine Kontodaten. Für verschlüsselte Inhalte wird eine lokale Widevine-Komponente verwendet. Die App sendet keine Tastatureingaben an andere Fenster und aktiviert den Player nicht automatisch.</p>
+        <p>Die optional abschaltbare Hilfe für YouTube betätigt nur den von YouTube selbst angebotenen Knopf „Werbung überspringen", sobald er sichtbar ist. Sie spult nicht, verändert die Lautstärke nicht und sendet keine Daten an Dritte. Nicht überspringbare Werbung bleibt bestehen.</p>
+        <p>Die optionale Testfunktion <em>YouTube-Request-Blocker</em> filtert im eingebetteten Player bekannte Werbe- und Tracker-Anfragen auf Grundlage einer lokal in die App eingebauten Liste (keine Downloads zur Laufzeit). Sie kann Wiedergabe oder Anmeldung stören; nicht alle YouTube-Werbung ist blockierbar.</p>
+
+        <h2>6. Speicherdauer und deine Rechte</h2>
+        <p>Lokale Einstellungen bleiben bis zu deiner Änderung, dem Zurücksetzen oder der Deinstallation erhalten. Das Protokoll wird beim Start bei einer Größe über 512 KB geleert. Du hast das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung sowie auf Widerspruch. Wende dich dazu an die oben genannte Adresse.</p>
+      </section>
+    </div>
+
+    <!-- ================= Impressum ================= -->
+    <div id="view-imprint" class="view" hidden>
+      <div class="page-head">
+        <button id="imprint-back" class="subtle icon-only" aria-label="Zurück"><svg class="icon"><use href="#i-back"/></svg></button>
+        <h1>Impressum</h1>
+      </div>
+      <section class="card prose">
+        <p class="stand">Angaben gemäß § 5 DDG</p>
+        <h2>Anbieter</h2>
+        <p>[Vor- und Nachname]<br>[Straße und Hausnummer]<br>[Postleitzahl Ort]<br>[Land]</p>
+        <h2>Kontakt</h2>
+        <p>E-Mail: [E-Mail-Adresse]<br>Telefon: [Telefonnummer]<br>Webseite: [Webseite, falls vorhanden]</p>
+        <h2>Verantwortlich für den Inhalt</h2>
+        <p>[Vor- und Nachname], Anschrift wie oben.</p>
+        <h2>Register und Umsatzsteuer</h2>
+        <p>Registergericht: [Registergericht] · Registernummer: [Registernummer]<br>Umsatzsteuer-Identifikationsnummer: [USt-IdNr.]<br>Wirtschaftsidentifier: [LEI, falls vorhanden]</p>
+        <h2>Haftung für Inhalte und Links</h2>
+        <p>Als Diensteanbieter sind wir für eigene Inhalte nach den allgemeinen Gesetzen verantwortlich. Für Inhalte Dritter, die über diese App erreichbar sind (insbesondere YouTube und Spotify), ist ausschließlich der jeweilige Anbieter verantwortlich.</p>
+        <p class="hinweis">Platzhalter in Klammern bitte vor der Veröffentlichung durch vollständige, zutreffende Angaben ersetzen.</p>
+      </section>
+    </div>
+
+    <!-- ================= Nutzungsbedingungen ================= -->
+    <div id="view-terms" class="view" hidden>
+      <div class="page-head">
+        <button id="terms-back" class="subtle icon-only" aria-label="Zurück"><svg class="icon"><use href="#i-back"/></svg></button>
+        <h1>Nutzungsbedingungen</h1>
+      </div>
+      <section class="card prose">
+        <p class="stand">Stand: 29. November 2026 · Version 0.6.1</p>
+        <h2>1. Geltungsbereich</h2>
+        <p>Diese Bedingungen gelten für die Nutzung der Desktop-Jam-App. Mit dem Start eines Jams oder dem Beitritt zu einem Jam akzeptierst du sie.</p>
+        <h2>2. Teilnahme</h2>
+        <p>Du darfst nur an Jams teilnehmen, zu denen du eingeladen wurdest. Gib den Code nur an Personen weiter, die du dort hören möchtest. Der Host entscheidet, wer teilnimmt, und kann Zuhörer jederzeit entfernen. Ein entferntes Mitglied bleibt für die laufende Sitzung ausgeschlossen.</p>
+        <h2>3. Erlaubte Inhalte</h2>
+        <p>Teile nur Audio, das du selbst wiedergeben oder weiterleiten darfst. Achte auf Urheberrechte, Persönlichkeitsrechte und die Nutzungsbedingungen der von dir verwendeten Quellen. Aufzeichnen, Mitspeichern oder Weiterleiten der Audioübertragung durch Zuhörer ist nicht gestattet.</p>
+        <h2>4. Technische Voraussetzungen</h2>
+        <p>Die Verbindung setzt eine funktionierende Internetverbindung voraus. Eine Verbindung kommt direkt oder über ein Relay zustande; eine bestimmte Übertragungsgüte oder Verfügbarkeit wird nicht zugesichert. Für Inhalte und Verfügbarkeit der eingebundenen Dienste YouTube und Spotify sind deren Betreiber verantwortlich.</p>
+        <h2>5. Sicherheit</h2>
+        <p>Behandle deinen Jam-Code und ein gesetztes Passwort vertraulich. Die App prüft gegenseitig, ob beide Seiten den Code kennen; eine Garantie gegen missbräuchliche Nutzung durch Personen, die den Code rechtmäßig erhalten haben, kann nicht übernommen werden.</p>
+        <h2>6. Haftung</h2>
+        <p>Die App wird unentgeltlich bereitgestellt. Für Schäden aus der Nutzung oder Nichtnutzung haften wir nur bei Vorsatz und grober Fahrlässigkeit, soweit gesetzlich zulässig. Die Haftung für Inhalte Dritter liegt bei deren Anbietern.</p>
+        <h2>7. Beendigung und Änderungen</h2>
+        <p>Du kannst einen Jam jederzeit verlassen oder beenden. Diese Bedingungen können angepasst werden; die jeweils in der App angezeigte Fassung ist maßgeblich.</p>
+        <h2>8. Kontakt</h2>
+        <p>Fragen zu diesen Bedingungen richte bitte an [E-Mail-Adresse].</p>
+      </section>
+    </div>
+
+    <!-- ================= Über & Lizenzen ================= -->
+    <div id="view-about" class="view" hidden>
+      <div class="page-head">
+        <button id="about-back" class="subtle icon-only" aria-label="Zurück"><svg class="icon"><use href="#i-back"/></svg></button>
+        <h1>Über &amp; Lizenzen</h1>
+      </div>
+      <section class="card prose">
+        <h2>Desktop Jam</h2>
+        <p>Version <span id="about-version">–</span> · Entwickelt von Elias Thamm.<br>
+          Teile den Sound deines Rechners live als Jam – andere treten per Code bei.</p>
+
+        <h2>Sicherheit in dieser Version</h2>
+        <p>Seit Version 0.6.1 bestätigen Host und Zuhörer gegenseitig den Jam-Code, bevor Audio übertragen wird. Ein Passwort wird nie im Klartext über den Vermittlungsdienst gesendet. Der eingebettete Player darf nur bekannte Player-Dienste laden, keine Popups öffnen und keinen Systemton anfordern. Einladungslinks tragen den Code nur ein – beigetreten wird erst nach deinem Klick.</p>
+        <p>Die optionale Hilfe betätigt im YouTube-Player ausschließlich den vorhandenen Skip-Knopf. Sie greift nicht in den Videostream ein. Nicht überspringbare Werbung bleibt sichtbar. Die optionale Testfunktion <em>YouTube-Request-Blocker</em> nutzt eine lokal mitgelieferte Filterliste (EasyList/EasyPrivacy/uBlock-Origin-Auszüge); Lizenzhinweise liegen in der App-Datei <code>adblocker-engine.LICENSE.txt</code>. Für Jams und das Streaming von YouTube/Spotify ist weiterhin eine Internetverbindung nötig.</p>
+
+        <h2>Lizenzen</h2>
+        <p>Desktop Jam steht unter der MIT-Lizenz. Folgende Komponenten werden verwendet:</p>
+        <ul>
+          <li>Electron – MIT-Lizenz, © OpenJS Foundation und Mitwirkende</li>
+          <li>Chromium – BSD-3-Clause-Lizenz, © Google Inc.</li>
+          <li>PeerJS – MIT-Lizenz, © Peers Community</li>
+          <li>Widevine Content Decryption Module – proprietäre Lizenz von Google LLC</li>
+          <li>YouTube und Spotify – Marken und Dienste der jeweiligen Inhaber; weder mit dieser App verbunden noch von ihr empfohlen</li>
+        </ul>
+        <p>Die vollständigen Lizenzen der Chromium-Komponenten liegen der fertigen App als <code>LICENSES.chromium.html</code> bei.</p>
+        <p class="hinweis">Diese App ist kein Angebot von Google oder Spotify.</p>
+      </section>
+    </div>
+  </main>
+
+    <!-- Player-Leiste: sitzt rechts im Jam-Fenster, ohne eigenes Fenster -->
+    <aside id="player-rail" hidden aria-label="Player">
+      <div class="player-head">
+        <span class="dot ok"></span>
+        <strong>Player</strong>
+        <small>YouTube oder Spotify</small>
+        <span id="ad-counter" class="ad-counter" hidden></span>
+        <button id="player-size-toggle" class="subtle" type="button" title="Größe ändern">Größe</button>
+        <button id="player-close" class="subtle icon-only" type="button" aria-label="Player schließen" title="Player schließen">×</button>
+      </div>
+      <div id="player-size" class="player-size" hidden>
+        <label>Breite <input type="range" id="player-width" min="320" max="900" step="10" aria-label="Playerbreite"></label>
+        <label>Höhe <input type="range" id="player-height" min="0" max="1000" step="10" aria-label="Playerhöhe (0 = ganz)"></label>
+        <button id="player-size-reset" class="subtle" type="button">Standard</button>
+      </div>
+      <div id="player-slot"></div>
+      <div id="player-grip-x" class="player-grip player-grip-x" title="Breite ziehen"></div>
+      <div id="player-grip-y" class="player-grip player-grip-y" title="Höhe ziehen"></div>
+    </aside>
+  </div>
+
+  <audio id="audio" autoplay></audio>
+
+  <script src="../node_modules/peerjs/dist/peerjs.min.js"></script>
+  <script src="../lib/auth.js"></script>
+  <script src="settings.js"></script>
+  <script src="audio.js"></script>
+  <script src="loopback.js"></script>
+  <script src="media.js"></script>
+  <script src="../lib/queue.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

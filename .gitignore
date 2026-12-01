@@ -1,0 +1,19 @@
+node_modules/
+native/loopback-helper/bin/
+native/loopback-helper/obj/
+native/loopback-helper/publish/
+dist/
+build-log.txt
+build-result.txt
+debug-log.txt
+
+# Wird beim Bauen erzeugt (npm run build:engine)
+assets/adblocker-engine.bin
+
+# Google-Widevine-Komponente: fremde, lizenzierte Binärdateien – nicht ins Repo
+WidevineCdm/
+
+# Sonstiges
+Claude outputs/
+native/create.log
+*.log
